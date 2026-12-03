@@ -5,37 +5,44 @@ import SearchBar from './components/SearchBar'
 import UnitToggle from './components/UnitToggle'
 import LoadingMessage from './components/LoadingMessage'
 import ErrorMessage from './components/ErrorMessage'
-import { sampleCurrentWeather, sampleForecast } from './data/sampleWeather'
+import { fetchCurrentWeather, fetchForecast } from './services/weatherApi'
+import { transformCurrentWeather, transformForecast } from './utils/transformWeatherData'
 import './App.css'
 
 function App() {
-  const [searchedCity, setSearchedCity] = useState('')
   const [unit, setUnit] = useState('C')
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState(null)
+  const [currentWeather, setCurrentWeather] = useState(null)
+  const [forecast, setForecast] = useState(null)
 
-  function handleSearch(city) {
+  async function handleSearch(city) {
     setIsLoading(true)
     setError(null)
 
-    setTimeout(() => {
-      // NOTE: temporary demo-only trigger for testing the error UI.
-      // Real validation will come from the actual API in a later stage.
-      if (city.toLowerCase() === 'error') {
-        setError('City not found. Please try another search.')
-        setSearchedCity('')
-        setIsLoading(false)
-      } else {
-        setSearchedCity(city)
-        setError(null)
-        setIsLoading(false)
-      }
-    }, 800)
+    try {
+      // Fetch both endpoints together; if either fails we show one error.
+      const [currentData, forecastData] = await Promise.all([
+        fetchCurrentWeather(city),
+        fetchForecast(city),
+      ])
+
+      setCurrentWeather(transformCurrentWeather(currentData))
+      setForecast(transformForecast(forecastData))
+    } catch (err) {
+      setError(err.message)
+      setCurrentWeather(null)
+      setForecast(null)
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   function handleUnitChange(newUnit) {
     setUnit(newUnit)
   }
+
+  const hasResults = currentWeather && forecast
 
   return (
     <>
@@ -47,14 +54,19 @@ function App() {
 
       {!isLoading && !error && (
         <>
-          {searchedCity && (
+          {!hasResults && (
             <p className="search-feedback">
-              You searched for "{searchedCity}" — showing sample weather data below (not yet connected to a real city).
+              Search for a city above to see the current weather and five-day forecast.
             </p>
           )}
-          <UnitToggle unit={unit} onUnitChange={handleUnitChange} />
-          <CurrentWeather weather={sampleCurrentWeather} unit={unit} />
-          <ForecastList forecast={sampleForecast} unit={unit} />
+
+          {hasResults && (
+            <>
+              <UnitToggle unit={unit} onUnitChange={handleUnitChange} />
+              <CurrentWeather weather={currentWeather} unit={unit} />
+              <ForecastList forecast={forecast} unit={unit} />
+            </>
+          )}
         </>
       )}
     </>
