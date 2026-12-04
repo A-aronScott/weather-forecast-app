@@ -67,6 +67,7 @@ export function transformCurrentWeather(data) {
     temperature: main.temp ?? 0,
     description: weather.description ? toTitleCase(weather.description) : 'Unknown',
     icon: mapIconCode(weather.icon),
+    iconCode: weather.icon ?? null,
     humidity: Math.round(main.humidity ?? 0),
     // OpenWeatherMap's "metric" units report wind speed in m/s; the UI shows km/h.
     windSpeed: Math.round(windMetersPerSecond * 3.6),
@@ -125,6 +126,7 @@ export function transformForecast(data) {
       low: Math.round(Math.min(...lows)),
       description: description ? toTitleCase(description) : 'Unknown',
       icon: mapIconCode(representative.weather?.[0]?.icon),
+      iconCode: representative.weather?.[0]?.icon ?? null,
       sortValue: group.sortValue,
     });
   }
@@ -134,7 +136,7 @@ export function transformForecast(data) {
   // sortValue was only needed to order the days; drop it so the forecast
   // objects match the shape ForecastCard/ForecastList already expect.
   return dailyForecasts.slice(0, 5).map((day) => {
-    const { date, day: weekday, high, low, description, icon } = day;
-    return { date, day: weekday, high, low, description, icon };
+    const { date, day: weekday, high, low, description, icon, iconCode } = day;
+    return { date, day: weekday, high, low, description, icon, iconCode };
   });
 }
