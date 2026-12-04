@@ -14,35 +14,6 @@ function toTitleCase(text) {
     .join(' ');
 }
 
-// OpenWeatherMap icon codes end in "d" (day) or "n" (night) and group into a
-// handful of conditions. We map them to the same kebab-case labels already
-// used in sampleWeather.js so the UI doesn't change.
-function mapIconCode(iconCode) {
-  const code = (iconCode ?? '').slice(0, 2);
-  const isNight = (iconCode ?? '').endsWith('n');
-
-  switch (code) {
-    case '01':
-      return isNight ? 'clear-night' : 'clear-day';
-    case '02':
-      return 'partly-cloudy';
-    case '03':
-    case '04':
-      return 'cloudy';
-    case '09':
-    case '10':
-      return 'rain';
-    case '11':
-      return 'thunderstorm';
-    case '13':
-      return 'snow';
-    case '50':
-      return 'mist';
-    default:
-      return 'cloudy';
-  }
-}
-
 // Converts a UTC unix timestamp (seconds) plus a city's UTC offset (seconds)
 // into local date parts, without being affected by the browser's own
 // timezone. We do this by shifting the timestamp and then reading it back
@@ -66,7 +37,6 @@ export function transformCurrentWeather(data) {
     city: data?.name ?? 'Unknown location',
     temperature: main.temp ?? 0,
     description: weather.description ? toTitleCase(weather.description) : 'Unknown',
-    icon: mapIconCode(weather.icon),
     iconCode: weather.icon ?? null,
     humidity: Math.round(main.humidity ?? 0),
     // OpenWeatherMap's "metric" units report wind speed in m/s; the UI shows km/h.
@@ -125,7 +95,6 @@ export function transformForecast(data) {
       high: Math.round(Math.max(...highs)),
       low: Math.round(Math.min(...lows)),
       description: description ? toTitleCase(description) : 'Unknown',
-      icon: mapIconCode(representative.weather?.[0]?.icon),
       iconCode: representative.weather?.[0]?.icon ?? null,
       sortValue: group.sortValue,
     });
@@ -136,7 +105,7 @@ export function transformForecast(data) {
   // sortValue was only needed to order the days; drop it so the forecast
   // objects match the shape ForecastCard/ForecastList already expect.
   return dailyForecasts.slice(0, 5).map((day) => {
-    const { date, day: weekday, high, low, description, icon, iconCode } = day;
-    return { date, day: weekday, high, low, description, icon, iconCode };
+    const { date, day: weekday, high, low, description, iconCode } = day;
+    return { date, day: weekday, high, low, description, iconCode };
   });
 }
