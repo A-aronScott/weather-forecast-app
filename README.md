@@ -4,6 +4,10 @@ A responsive weather forecast application built with React and Vite. Search for 
 
 This project was built as part of an AI Software Development course.
 
+## Live Demo
+
+[View the Weather Forecast App](https://weather-forecast-app-seven-gray.vercel.app)
+
 ## Features
 
 - Search for weather by city name
